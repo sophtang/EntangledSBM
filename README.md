@@ -1,51 +1,93 @@
-# [Entangled Schrödinger Bridge Matching](https://arxiv.org/abs/2511.07406v1) ⚛️🌟
+<h1 align="center">Entangled Schrödinger Bridge Matching</h1>
 
+<p align="center"><strong>NeurIPS 2026</strong></p>
 
-[**Sophia Tang**](https://sophtang.github.io/), **[Yinuo Zhang](https://www.linkedin.com/in/yinuozhang98/)**, and [**Pranam Chatterjee**](https://www.chatterjeelab.com/)
+<p align="center">
+  <a href="https://sophtang.github.io/">Sophia Tang</a><sup>1</sup>,
+  <a href="https://www.linkedin.com/in/yinuozhang98/">Yinuo Zhang</a><sup>2</sup>,
+  <a href="https://www.chatterjeelab.com/">Pranam Chatterjee</a><sup>1,2</sup><br>
+  <sup>1</sup> Department of Computer and Information Science, University of Pennsylvania<br>
+  <sup>2</sup> Department of Bioengineering, University of Pennsylvania
+</p>
 
-![EntangledSBM](assets/entangled.gif)
+<p align="center">
+  <a href="https://arxiv.org/pdf/2511.07406"><img alt="arXiv 2511.07406" src="https://img.shields.io/badge/arXiv-2511.07406-b31b1b?logo=arxiv"></a>
+  <a href="https://www.alphaxiv.org/abs/2511.07406"><img alt="alphaXiv" src="https://img.shields.io/badge/alphaXiv-Paper-5b55cc"></a>
+  <a href="https://sophtang.github.io/entangledsbm/"><img alt="Project Page" src="https://img.shields.io/badge/Project-Page-555?logo=github"></a>
+  <a href="https://github.com/sophtang/EntangledSBM"><img alt="Code" src="https://img.shields.io/badge/GitHub-Code-181717?logo=github"></a>
+  <a href="https://sophtang.github.io/entangledsbm/static/images/entangled-sbm-4k.mp4"><img alt="Overview Video" src="https://img.shields.io/badge/Overview-Video-555"></a>
+  <a href="#citation"><img alt="BibTeX" src="https://img.shields.io/badge/BibTeX-Citation-555"></a>
+</p>
 
-This is the repository for **Entangled Schrödinger Bridge Matching** ⚛️🌟. It is partially built on the [**BranchSBM repo**](https://huggingface.co/ChatterjeeLab/BranchSBM) ([Tang et al. 2025](https://arxiv.org/abs/2506.09007)), the [**TPS-DPS repo**](https://github.com/kiyoung98/tps-dps) ([Seong et al. 2024](https://arxiv.org/abs/2405.19961)), and the [**Metric Flow Matching repo**](https://github.com/kkapusniak/metric-flow-matching) ([Kapusniak et al. 2024](https://arxiv.org/abs/2405.14780)).
+<p align="center">
+  <a href="https://sophtang.github.io/entangledsbm/">
+    <img src="assets/entangled-poster.png" alt="Entangled Schrödinger Bridge Matching NeurIPS 2026 poster">
+  </a>
+</p>
 
-Simulating trajectories of multi-particle systems on complex energy landscapes is a central task in molecular dynamics (MD) and drug discovery, but remains challenging at scale due to computationally expensive and long simulations. Flow and Schrödinger bridge matching have been used to implicitly learn joint trajectories through data snapshots. However, many systems undergo *dynamic interactions* that evolve over their trajectory and cannot be captured through static snapshots.
+[Setup](#setup) · [Cell perturbation](#cell-state-perturbation) · [β-cell differentiation](#pancreatic-β-cell-differentiation) · [Protein folding](#all-atom-transition-path-sampling) · [Citation](#citation)
 
-**EntangledSBM** solves this by learning the first- and second-order stochastic dynamics of interacting, multi-particle systems where the direction and magnitude of each particle’s path depend dynamically on the paths of the other particles.  
+## TL;DR
 
-🌟 We formulate the **Entangled Schrödinger Bridge (EntangledSB) problem** that aims to parameterize a **bias force** that dynamically depends on the system’s positions and velocities as they evolve over time. 
+EntangledSBM learns a bias force for systems of interacting particles. A Transformer conditions each particle’s force on the joint positions and velocities, so interactions can change along a trajectory. The force has a component toward the target and an orthogonal component that can capture collective motion. Target conditioning lets a trained model simulate paths to new target states, and an off-policy, importance-weighted cross-entropy objective reuses trajectories from a replay buffer.
 
-🌟 To solve the EntangledSB problem, we introduce a novel parameterization of the bias force that can be conditioned, *at inference time*, on a target distribution or terminal state, enabling the generation of trajectories to **diverse target distributions.**
+The project page explains the [bridge problem](https://sophtang.github.io/entangledsbm/#problem), [bias force](https://sophtang.github.io/entangledsbm/#bias-force), and [training objective](https://sophtang.github.io/entangledsbm/#objective). It also provides the [method diagram](https://sophtang.github.io/entangledsbm/static/images/fig1-overview.png).
 
-🌟 We minimize the divergence of the simulated path distribution from the optimal bridge distribution using a **weighted cross-entropy** objective. 
+## Setup
 
-We evaluate EntangledSBM on **mapping cell cluster dynamics under drug perturbations** and **transition path sampling (TPS) of high-dimensional molecular systems.**
+Each experiment has its own setup and launch instructions.
 
-## Cell-State Perturbation Experiment 🧫
+| Experiment | Code and setup | Project page |
+|---|---|---|
+| Cell-state perturbation | [`entangled-cell/`](entangled-cell/README.md) | [Tahoe-100M](https://sophtang.github.io/entangledsbm/#cells) |
+| Pancreatic β-cell differentiation | [`entangled-sc/`](entangled-sc/README.md) | [Veres dataset](https://sophtang.github.io/entangledsbm/#beta-cell) |
+| All-atom transition path sampling | [`entangled-tps/`](entangled-tps/README.md) | [Protein folding](https://sophtang.github.io/entangledsbm/#tps) |
 
-In this experiment, we evaluate the ability of EntangledSBM to **generate the trajectories of cell clusters under perturbation**. We demonstrate that EntanlgedSBM accurately **reconstructs perturbed cell states** and **generalizes to divergent target states not seen during training**. 
+## Results
 
-Code and instructions to reproduce our results are provided in `/entangled-cell`.
+### Cell-state perturbation
 
-![EntangledSBM for Cell Perturbation Modelling](assets/fig-trametinib.png)
+EntangledSBM simulates how cell populations shift under Clonidine and Trametinib perturbations in [Tahoe-100M](https://huggingface.co/datasets/tahoebio/Tahoe-100M). The model trains on one perturbed cluster per drug and reconstructs held-out clusters for the same drug by conditioning on their target distributions. See the [data splits](https://sophtang.github.io/entangledsbm/static/images/tahoe-datasets.png), [Clonidine trajectories](https://sophtang.github.io/entangledsbm/static/images/fig-clonidine-full.png), and [Trametinib trajectories](https://sophtang.github.io/entangledsbm/static/images/fig-trametinib-full.png).
 
-## Transition Path Sampling Experiment ⚛️
+![Trametinib trajectories generated by EntangledSBM](assets/fig-trametinib.png)
 
-In this experiment, we evaluate the capability of EntangledSBM in **simulating molecular dynamics (MD) trajectories** given a potential energy landscape and the starting and target metastable states. We evaluate Alanine Dipeptide and three fast-folding proteins (Chignolin, Trp-cage, and BBA) and demonstrate enhanced performance against baselines for all-atom simulations. 
+### Pancreatic β-cell differentiation
 
-Code and instructions to reproduce our results are provided in `/entangled-tps`.
+EntangledSBM reconstructs differentiation trajectories in 30-dimensional PCA space using the Veres dataset. The bridge uses the initial and terminal distributions (`t=0` and `t=7`). The RBF manifold potential uses coordinates pooled across all eight snapshots without time labels. The bridge is scored against the observed distribution at each time point from `t=1` through `t=7`. See the [experiment code and commands](entangled-sc/README.md).
 
-![EntangledSBM for Transition Path Sampling](assets/tps-full.png)
+The table reports paper means for Wasserstein-1 distance (lower is better). The published DeepRUOT and CytoBridge baselines used all intermediate snapshots as training targets. EntangledSBM with cross-entropy has the lowest error at `t=6` and `t=7`. Its terminal error is 46% lower than CytoBridge’s. See the [project results](https://sophtang.github.io/entangledsbm/#beta-cell).
+
+| Method | t=1 | t=2 | t=3 | t=4 | t=5 | t=6 | t=7 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| DeepRUOT | 8.0447 | 8.0773 | 7.6301 | 8.0064 | 7.9018 | 8.3977 | 7.8346 |
+| CytoBridge | 8.0448 | 8.0771 | 7.6299 | 8.0066 | 7.9018 | 8.3974 | 7.8343 |
+| EntangledSBM (log-variance) | 17.9857 | 16.0905 | 12.7845 | 11.1558 | 9.0821 | 8.3907 | 4.3539 |
+| EntangledSBM (cross-entropy) | 13.2059 | 14.2824 | 12.8030 | 10.6162 | 8.8382 | **8.1769** | **4.2109** |
+
+### All-atom transition path sampling
+
+EntangledSBM learns transition paths between metastable states for alanine dipeptide, Chignolin, Trp-cage, and BBA using OpenMM. It achieves the highest target hit percentage among the compared methods for all four systems. See the [transition paths](https://sophtang.github.io/entangledsbm/static/images/tps-full.png) and [energy landscapes](https://sophtang.github.io/entangledsbm/static/images/tps-energy.png).
+
+![All-atom transition paths for alanine dipeptide, Chignolin, Trp-cage, and BBA](assets/tps-full.png)
 
 ## Citation
 
-If you find this repository helpful for your publications, please consider citing our paper:
-
-```python
-@article{tang2025entangledsbm,
-  title={Entangled Schrödinger Bridge Matching},
+```bibtex
+@inproceedings{tang2026entangled,
+  title={Entangled Schr{\"o}dinger Bridge Matching},
   author={Sophia Tang and Yinuo Zhang and Pranam Chatterjee},
-  journal={arXiv preprint arXiv:2511.07406},
-  year={2025}
+  booktitle={Advances in Neural Information Processing Systems},
+  year={2026},
+  url={https://arxiv.org/abs/2511.07406}
 }
 ```
 
-To use this repository, you agree to abide by the MIT License.
+The project page also provides [BibTeX](https://sophtang.github.io/entangledsbm/#BibTeX).
+
+## Acknowledgements
+
+This code builds in part on [BranchSBM](https://huggingface.co/ChatterjeeLab/BranchSBM) ([Tang et al.](https://arxiv.org/abs/2506.09007)), [TPS-DPS](https://github.com/kiyoung98/tps-dps) ([Seong et al.](https://arxiv.org/abs/2405.19961)), and [Metric Flow Matching](https://github.com/kkapusniak/metric-flow-matching) ([Kapusniak et al.](https://arxiv.org/abs/2405.14780)). 
+
+## License
+
+The code is available under the [MIT License](LICENSE).

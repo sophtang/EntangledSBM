@@ -15,3 +15,6 @@ entangled-cell/wandb/
 *.ckpt
 *.pyc
 *.npy
+
+entangled-sc/results/
+entangled-sc/wandb/

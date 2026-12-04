@@ -1,0 +1,11 @@
+data_type: "scrna"
+data_name: "veres"
+data_path: "./data/Veres_alltime.csv"
+dim: 30
+metric_patience: 25
+n_centers: 500
+kappa: 2.5
+rho: 0.05
+alpha_metric: 1
+metric_epochs: 200
+accelerator: "gpu"
